@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ein Weihnachtsgruß für euch</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ein Weihnachtsgruß für euch">
+<meta property="og:description" content="Antippen und Ton anmachen.">
+<meta property="og:url" content="https://tecko1985.github.io/xmas2/">
+<meta property="og:image" content="https://tecko1985.github.io/xmas2/vorschau.jpg">
+<style>
+html,body{margin:0;height:100%;background:#0c1a14}
+body{display:flex;align-items:center;justify-content:center}
+[hidden]{display:none!important}
+video{width:100%;height:100vh;height:100dvh;object-fit:contain}
+#schluss{padding:24px;text-align:center;color:#f4ecd8;font:20px/1.5 Georgia,serif}
+#schluss h1{margin:0 0 12px;font-size:32px;font-weight:normal}
+#schluss p{margin:0}
+</style>
+</head>
+<body>
+<video id="film" controls playsinline preload="metadata" aria-label="Weihnachtsgruß als Video" hidden></video>
+<main id="schluss" role="status" hidden>
+<h1>Frohe Weihnachten!</h1>
+<p>Den Gruß gab es nur einmal zu sehen.</p>
+</main>
+<noscript><p style="color:#f4ecd8">Bitte JavaScript einschalten, dann läuft das Video.</p></noscript>
+<script>
+(function () {
+  var KEY = 'xmas2-2026-gesehen';
+  var film = document.getElementById('film');
+  var schluss = document.getElementById('schluss');
+  var gesehen = false;
+
+  function merken() {
+    gesehen = true;
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+  }
+  function schonGesehen() {
+    try { return gesehen || localStorage.getItem(KEY) === '1'; } catch (e) { return gesehen; }
+  }
+  function sperren() {
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    try { if (film.webkitDisplayingFullscreen) film.webkitExitFullscreen(); } catch (e) {}
+    film.pause();
+    film.removeAttribute('src');
+    film.removeAttribute('poster');
+    film.load();
+    film.hidden = true;
+    schluss.hidden = false;
+  }
+
+  // Zum Testen: ?neu gibt das Video auf diesem Gerät wieder frei.
+  if (/[?&]neu\b/.test(location.search)) {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    history.replaceState(null, '', location.pathname);
+  }
+
+  if (schonGesehen()) { sperren(); return; }
+
+  film.poster = 'vorschau.jpg';
+  film.src = 'video.mp4';
+  film.hidden = false;
+
+  // Kurz vor Schluss zählt schon als gesehen, falls jemand vor dem Ende zumacht.
+  film.addEventListener('timeupdate', function () {
+    if (!gesehen && film.duration && film.duration - film.currentTime < 1.5) merken();
+  });
+  film.addEventListener('ended', function () { merken(); sperren(); });
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && schonGesehen()) sperren();
+  });
+})();
+</script>
+</body>
+</html>
